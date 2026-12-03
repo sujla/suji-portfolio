@@ -297,7 +297,9 @@ li::marker {
 }
 
 .body-image {
+  display: block;
   width: 100%;
+  height: auto;
   border-radius: var(--detail-card-radius);
 }
 
@@ -405,6 +407,10 @@ li::marker {
   display: grid;
   gap: 36px;
   padding: 0 0 130px;
+}
+
+[data-project-slug="store-finder-renewal"] #context {
+  gap: 24px;
 }
 
 .gap-8 {
