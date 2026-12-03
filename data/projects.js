@@ -79,7 +79,7 @@ export const projects = [
     title: pfProjectById["modular-editorial-system"].title,
     sideTitle: pfProjectById["modular-editorial-system"].title,
     brief: [
-      "This project gave content editors a direct way to create, edit, and publish magazine articles without depending on designers or publishers.",
+      "This project gave content editors a direct way to create, edit, and publish magazine articles without depending on designers or UI developers.",
       "A scalable modular structure and intuitive editing workflow reduced article production time from two weeks to 20 minutes.",
     ],
     contribution: [
