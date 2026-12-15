@@ -3697,7 +3697,7 @@ html.detail-root.is-theme-switching-lines::before {
   opacity: 0; transform: translateY(-8px); transition: opacity .45s var(--op-ease), transform .6s var(--op-ease); }
 .op-stage.op-requested .op-staff-note { opacity: 1; transform: none; }
 .op-staff-note .op-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; background: rgba(240,75,75,.16); color: var(--op-red); display: grid; place-items: center; }
-.op-staff-note .op-ic svg { width: 16px; height: 16px; }
+.op-staff-note .op-ic svg { width: 18px; height: 18px; }
 .op-staff-note .op-note-copy { margin: 0; font-size: 13px; line-height: 1.4; }
 .op-staff-note small { display: block; font-size: 11px; color: rgba(247,248,245,.5); margin-bottom: 2px; letter-spacing: .02em; }
 .op-call-btns i { width: 26px; height: 26px; border-radius: 50%; display: block; }
