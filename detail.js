@@ -1569,10 +1569,225 @@ const jumpToTocTarget = (target) => {
   });
 };
 
+// Store Finder operational problem: the exact count never reaches the app, so customers call.
+const setupOperationalProblemScene = () => {
+  const $ = (id) => document.getElementById(id);
+  const stage = $('opStage');
+  if (!stage) return;
+  const row = $('opRow'), replay = $('opReplay');
+  const digit = $('opDigit'), qty = $('opQty'), scan = $('opScan'), tap = $('opTap'), focusItem = $('opFocusItem');
+  const vague = $('opVague'), phone = $('opPhone'), zoom = $('opZoom'), callsEl = $('opCalls'), callName = $('opCallName');
+  const dataLine = $('opDataLine'), lostLine = $('opLostLine'), lostMaskPath = $('opLostMaskPath');
+  const callLine = $('opCallLine'), callMaskPath = $('opCallMaskPath');
+  const packet = $('opPacket'), breakMark = $('opBreakMark');
+  const calls = [...stage.querySelectorAll('.op-call')].reverse();
+  const callCount = $('opCallCount');
+  const img = phone.querySelector('img');
+  const SRC = { x: 56, y: 446, w: 284, h: 28 };   // stock copy in the 440px source image
+  const TOTAL = 9600;                             // ms, last beat of the side-by-side timeline
+  const TOTAL_PAN = 13600;                        // ms, last beat when panning
+  const drawn = [dataLine, lostMaskPath, callMaskPath];
+  let timers = [];
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  // positions in the row's own (unzoomed) px, so they match the SVG and inline styles
+  const box = (el) => {
+    const a = el.getBoundingClientRect(), b = row.getBoundingClientRect();
+    const k = b.width / row.offsetWidth || 1;
+    return { l: (a.left - b.left) / k, t: (a.top - b.top) / k, r: (a.right - b.left) / k, b: (a.bottom - b.top) / k, w: a.width / k, h: a.height / k, cx: ((a.left + a.right) / 2 - b.left) / k, cy: ((a.top + a.bottom) / 2 - b.top) / k };
+  };
+  const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const P = p => `${p.x} ${p.y}`;
+
+  const SCENE_W = 780;                 // unscaled width of card + gap + phone
+  let panTarget = 'store', lastWidth = 0;
+
+  // Shrink with the column; when it gets too small to read, keep the scale
+  // and pan between the store and the consumer instead of stacking them.
+  function fit() {
+    const w = stage.clientWidth;
+    let pad = w >= 900 ? 80 : w <= 560 ? 40 : 40 + ((w - 560) / 340) * 40;
+    let scale = Math.min(0.8, (w - pad * 2) / SCENE_W);
+    const panning = scale < 0.6;
+    if (panning) { pad = 24; scale = Math.min(0.75, (w - 48) / 400); }
+    stage.style.setProperty('--op-pad-x', `${pad}px`);
+    stage.style.setProperty('--op-scale', scale);
+    stage.classList.toggle('op-pan', panning);
+  }
+
+  function pan(target = panTarget) {
+    panTarget = target;
+    if (!stage.classList.contains('op-pan')) { stage.style.setProperty('--op-pan', '0px'); return; }
+    const el = { store: callsEl.parentElement, mid: row.querySelector('.op-link'), consumer: phone }[target];
+    const k = row.getBoundingClientRect().width / row.offsetWidth || 1;
+    const pad = parseFloat(getComputedStyle(stage).paddingLeft);
+    const offset = (stage.clientWidth / 2 - pad - box(el).cx * k) / k;
+    stage.style.setProperty('--op-pan', `${offset}px`);
+  }
+
+  function layout() {
+    const q = box(qty), v = box(vague), ph = box(phone), col = box(callsEl.parentElement), nm = box(callName);
+
+    // magnifier over the stock copy
+    const scale = zoom.offsetWidth / SRC.w;
+    zoom.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+    zoom.style.backgroundSize = `${440 * scale}px auto`;
+    zoom.style.backgroundPosition = `${-SRC.x * scale}px ${-SRC.y * scale + (zoom.offsetHeight - SRC.h * scale) / 2}px`;
+    zoom.style.left = (v.cx - zoom.offsetWidth / 2) + 'px';
+    zoom.style.top = (v.cy - zoom.offsetHeight / 2) + 'px';
+
+    // S-curve between the stock count and the magnified copy; each side draws toward the middle
+    const A = { x: q.r + 18, y: q.cy }, B = { x: v.cx - zoom.offsetWidth / 2 - 6, y: v.cy };
+    const mx = (A.x + B.x) / 2, C1 = { x: mx, y: A.y }, C2 = { x: mx, y: B.y };
+    const m01 = mid(A, C1), m12 = mid(C1, C2), m23 = mid(C2, B), mA = mid(m01, m12), mB = mid(m12, m23), M = mid(mA, mB);
+    dataLine.setAttribute('d', `M${P(A)} C${P(m01)} ${P(mA)} ${P(M)}`);
+    lostLine.setAttribute('d', `M${P(M)} C${P(mB)} ${P(m23)} ${P(B)}`);
+    lostMaskPath.setAttribute('d', `M${P(B)} C${P(m23)} ${P(mB)} ${P(M)}`);
+    breakMark.setAttribute('transform', `translate(${P(M)})`);
+
+    // banner sits level with the caller name; a straight line joins them
+    const bannerH = calls[0].offsetHeight;
+    callsEl.style.top = (nm.cy - col.t - bannerH / 2 - 16) + 'px';
+    const bannerRight = col.cx + callsEl.offsetWidth / 2;
+    const lineY = nm.cy - 16;   // middle of the front banner
+    const S = { x: ph.l - 8, y: lineY }, E = { x: bannerRight + 8, y: lineY };
+    callLine.setAttribute('d', `M${P(S)} L${P(E)}`);
+    callMaskPath.setAttribute('d', `M${P(S)} L${P(E)}`);
+
+    drawn.forEach(p => { const len = p.getTotalLength(); p.dataset.len = len; p.style.strokeDasharray = `${len} ${len}`; });
+  }
+
+  function draw(path, dur, onFrame, done) {
+    const len = +path.dataset.len, start = performance.now();
+    (function step(now) {
+      const t = Math.min((now - start) / dur, 1), e = 1 - Math.pow(1 - t, 3);
+      path.style.strokeDashoffset = len * (1 - e);
+      onFrame && onFrame(e);
+      if (t < 1) requestAnimationFrame(step); else done && done();
+    })(start);
+  }
+  const hide = p => { p.style.strokeDashoffset = p.dataset.len || 9999; };
+  const show = p => { p.style.strokeDashoffset = 0; };
+
+  function progress(total) {
+    replay.classList.remove('op-running', 'op-done');
+    const ring = replay.querySelector('.op-ring rect');
+    ring.setAttribute('x', .75); ring.setAttribute('y', .75);
+    ring.setAttribute('width', replay.offsetWidth - 1.5); ring.setAttribute('height', replay.offsetHeight - 1.5);
+    ring.setAttribute('rx', (replay.offsetHeight - 1.5) / 2);
+    replay.style.setProperty('--total', total + 'ms');
+    void replay.offsetWidth; replay.classList.add('op-running');
+  }
+
+  function bumpCount(n) {
+    callCount.textContent = n;
+    callCount.classList.remove('op-bump'); void callCount.offsetWidth; callCount.classList.add('op-bump');
+  }
+
+  function reset() {
+    timers.forEach(clearTimeout); timers = [];
+    stage.classList.remove('op-requested', 'op-broken', 'op-cleared', 'op-counted', 'op-zoomed', 'op-hmm', 'op-point', 'op-pressed', 'op-gone', 'op-dial', 'op-oncall', 'op-ringing');
+    calls.forEach(c => c.classList.remove('op-in'));
+    digit.textContent = '5'; callCount.textContent = '1'; qty.classList.remove('op-tick'); focusItem.classList.remove('op-focus');
+    packet.style.opacity = 0;
+    drawn.forEach(hide);
+  }
+
+  function play() {
+    fit(); layout(); reset(); pan('store');
+    if (reducedMotionMedia.matches) {
+      digit.textContent = '4'; drawn.forEach(show);
+      stage.classList.add('op-broken', 'op-cleared', 'op-dial', 'op-oncall', 'op-ringing', 'op-requested'); callCount.textContent = '30+';
+      calls.forEach(c => c.classList.add('op-in'));
+      replay.classList.add('op-done');
+      return;
+    }
+    const panning = stage.classList.contains('op-pan');
+    const total = panning ? TOTAL_PAN : TOTAL;
+    progress(total);
+
+    const scanned = () => { scan.classList.remove('op-beep'); void scan.offsetWidth; scan.classList.add('op-beep'); focusItem.classList.add('op-focus'); };
+    const counted = () => { digit.textContent = '4'; digit.classList.remove('op-roll'); void digit.offsetWidth; digit.classList.add('op-roll'); stage.classList.add('op-counted'); };
+    // the exact count and "a possibility" draw toward each other and never meet
+    const connect = () => {
+      packet.style.opacity = 1;
+      draw(dataLine, 1000, (e) => {
+        const p = dataLine.getPointAtLength(+dataLine.dataset.len * e);
+        packet.setAttribute('cx', p.x); packet.setAttribute('cy', p.y);
+      }, () => { packet.style.opacity = 0; stage.classList.add('op-broken'); });
+      draw(lostMaskPath, 1000);
+    };
+    const tapNumber = () => { stage.classList.add('op-pressed', 'op-dial'); tap.classList.remove('op-go'); void tap.offsetWidth; tap.classList.add('op-go'); };
+    // calls land on the store; the badge climbs while banners stack, then staff ask to hide the number
+    const ring = (t) => {
+      at(t, () => { draw(callMaskPath, 600); stage.classList.add('op-ringing'); calls[0].classList.add('op-in'); });
+      at(t + 800, () => calls[1].classList.add('op-in'));
+      at(t + 1400, () => calls[2].classList.add('op-in'));
+      [2, 4, 7, 11, 16, 22, 27].forEach((n, i) => at(t + 300 + i * 260, () => bumpCount(n)));
+      at(t + 300 + 7 * 260, () => bumpCount('30+'));
+      at(t + 2400, () => stage.classList.add('op-requested'));
+    };
+
+    at(400, scanned);
+    at(650, counted);
+
+    if (!panning) {
+      at(1300, () => { stage.classList.add('op-zoomed'); connect(); });
+      at(1700, () => focusItem.classList.remove('op-focus'));
+      at(2700, () => stage.classList.add('op-hmm'));
+      at(4100, () => stage.classList.remove('op-hmm'));
+      at(4300, () => stage.classList.remove('op-zoomed', 'op-counted'));
+      at(4300, () => stage.classList.add('op-cleared'));
+      at(4600, () => stage.classList.add('op-point'));
+      at(5400, tapNumber);
+      at(5580, () => stage.classList.remove('op-pressed'));
+      at(5800, () => stage.classList.add('op-gone'));
+      at(6100, () => stage.classList.add('op-oncall'));
+      ring(6500);
+    } else {
+      // store count -> the vague copy in the app -> the gap between them -> back to the app
+      at(1400, () => { focusItem.classList.remove('op-focus'); pan('consumer'); });
+      at(2100, () => stage.classList.add('op-zoomed'));
+      at(3000, () => pan('mid'));
+      at(3700, connect);
+      at(5300, () => pan('consumer'));
+      // back on the app, the customer is left guessing
+      at(6000, () => stage.classList.add('op-hmm'));
+      at(7400, () => stage.classList.remove('op-hmm'));
+      at(7600, () => { stage.classList.remove('op-zoomed', 'op-counted'); stage.classList.add('op-cleared'); });
+      at(7900, () => stage.classList.add('op-point'));
+      at(8700, tapNumber);
+      at(8880, () => stage.classList.remove('op-pressed'));
+      at(9100, () => stage.classList.add('op-gone'));
+      at(9400, () => stage.classList.add('op-oncall'));
+      at(9700, () => pan('store'));
+      ring(9800);
+    }
+    at(total, () => { replay.classList.remove('op-running'); replay.classList.add('op-done'); });
+  }
+
+  const refit = () => {
+    if (stage.clientWidth === lastWidth) return;
+    lastWidth = stage.clientWidth;
+    const state = stage.className;
+    fit(); layout(); pan();
+    if (state.includes('op-broken')) [dataLine, lostMaskPath].forEach(show);
+    if (state.includes('op-ringing')) show(callMaskPath);
+  };
+  new ResizeObserver(refit).observe(stage);
+  replay.addEventListener('click', play);
+  Promise.all([document.fonts.ready, img.complete ? null : new Promise(r => img.onload = r)]).then(() => {
+    fit(); layout(); reset(); pan('store');
+    new IntersectionObserver((entries, io) => {
+      if (entries[0].isIntersecting) { play(); io.disconnect(); }
+    }, { threshold: 0.35 }).observe(stage);
+  });
+};
+
 applyTheme(localStorage.getItem("portfolio-theme") || "light");
 setupAffectedUserActiveState();
 setupAffectedUserVideos();
 setupProblemFindingVideos();
+setupOperationalProblemScene();
 setupOpportunityCards();
 setupAvailabilityExploration();
 setupsolutionShowcase();

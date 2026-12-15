@@ -235,18 +235,95 @@
               <p class="label">Operational Problem</p>
               <div class="detail-body-props">
                 <h2>Customers called stores, adding repeated operational workload.</h2>
-                <p>I interviewed five store staff members, each from a different type of store, including a large store in a busy shopping district, a small neighborhood store in a residential area, and a flagship store. I asked each participant the same set of questions to gather qualitative insights into store operations and the store finder experience.</p>
+                <p>I interviewed staff at five stores, each chosen to represent a different store type, from a large store in a busy shopping district to a small neighborhood store and a flagship. Every store described the same gap: stock counts were accurate in the back office, but the app didn't show them, so customers called instead.</p>
               </div>
             </div>
-            <div class="finder-evidence-grid">
-              <article class="finder-evidence-card">
-                <h3>Dozens of stock calls a day, <br class="desktop-break" />by their estimate</h3>
-                <p>Staff felt they could work much more efficiently without repeated inventory inquiries.</p>
-              </article>
-              <article class="finder-evidence-card">
-                <h3>Repeated requests to hide <br class="desktop-break" />the store phone number</h3>
-                <p>Staff felt customers were calling because the phone number was so prominently displayed.</p>
-              </article>
+            <div class="op-wrap">
+      <figure class="op-stage" id="opStage" aria-label="Store staff keep exact stock counts in the back office, but the app only says an item might be in stock, so customers call the store. Calls pile up to dozens a day, and staff ask to hide the store phone number.">
+        <div class="op-row" id="opRow">
+          <!-- Store -->
+          <div class="op-bo-col">
+            <div class="op-calls" id="opCalls" aria-hidden="true">
+              <div class="op-call" style="--y:20px;--s:.9"><div class="op-call-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div><div class="op-call-text"><b>Incoming call</b><span>"Do you have the toner?"</span></div><div class="op-call-btns"><i></i><i></i></div></div>
+              <div class="op-call" style="--y:10px;--s:.95"><div class="op-call-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div><div class="op-call-text"><b>Incoming call</b><span>"Is the sun cream back in?"</span></div><div class="op-call-btns"><i></i><i></i></div></div>
+              <div class="op-call" style="--y:0px;--s:1"><div class="op-call-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div><div class="op-call-text"><b>Incoming call</b><span>"Any Mediheel ampoule left?"</span></div><div class="op-call-btns"><i></i><i></i></div><span class="op-call-count" id="opCallCount">1</span></div>
+            </div>
+
+            <div class="op-bo">
+              <div class="op-bo-head">
+                <div class="op-bo-store">Hongdae Branch<small>Store back office</small></div>
+                <span class="op-live"><i></i>Live</span>
+              </div>
+              <div class="op-item" id="opFocusItem">
+                <div class="op-thumb"><b style="background:#1f8fa6;width:12px;height:26px;border-radius:4px 4px 3px 3px"></b></div>
+                <div class="op-item-name">Mediheel Gentle Formula<small>Facial Ampoule 150ml</small></div>
+                <div class="op-qty" id="opQty"><strong><span class="op-digit" id="opDigit">5</span></strong><small>in stock</small></div>
+              </div>
+              <div class="op-item">
+                <div class="op-thumb"><b style="background:#e9e3d4;width:14px;height:22px;border-radius:4px"></b></div>
+                <div class="op-item-name">Daily Sun Cream<small>SPF50+ 50ml</small></div>
+                <div class="op-qty"><strong>12</strong><small>in stock</small></div>
+              </div>
+              <div class="op-item">
+                <div class="op-thumb"><b style="background:#9fcfc3;width:12px;height:26px;border-radius:5px"></b></div>
+                <div class="op-item-name">Cica Toner<small>300ml</small></div>
+                <div class="op-qty op-out"><strong>0</strong><small>sold out</small></div>
+              </div>
+              <div class="op-bo-foot">
+                <span class="op-scan" id="opScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M12 9v6M16 9v6"/></svg>POS</span>
+                <span>Synced just now</span>
+              </div>
+            </div>
+            <div class="op-staff-note">
+              <span class="op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/><path d="M3.5 3.5l17 17" stroke="#3a2224" stroke-width="4.5" stroke-linecap="round"/><path d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+              <div class="op-note-copy"><small>Staff request</small>"Can we hide the store phone number?"</div>
+            </div>
+          </div>
+
+          <div class="op-link" aria-hidden="true"></div>
+
+          <!-- Customer app -->
+          <div class="op-phone" id="opPhone">
+            <div class="op-screen">
+              <div class="op-island"></div>
+              <img src="../../assets/store-finder-renewal/exploration-1-asis.png" alt="" />
+              <div class="op-title-fix">Available Stores</div>
+              <div class="op-name-fix">Hongdae Branch <svg viewBox="0 0 18 22" fill="currentColor"><path d="M9 0a9 9 0 0 0-9 9c0 6.6 9 13 9 13s9-6.4 9-13a9 9 0 0 0-9-9zm0 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg><small>0.5km</small></div>
+              <div class="op-vague" id="opVague"></div>
+              <div class="op-hot" id="opHot"></div>
+              <div class="op-tap" id="opTap"></div>
+              <span class="op-emoji op-finger" aria-hidden="true">👆</span>
+              <div class="op-calling" aria-hidden="true">
+                <div class="op-c-status">calling<i>...</i></div>
+                <div class="op-c-name"><span id="opCallName">Olive Young<br />Hongdae Branch</span></div>
+                <div class="op-c-num">02-521-9094</div>
+                <div class="op-c-grid"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="op-c-end"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div>
+              </div>
+            </div>
+          </div>
+
+          <svg class="op-wires" id="opWires" aria-hidden="true">
+            <defs>
+              <mask id="opLostMask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000">
+                <path id="opLostMaskPath" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" />
+              </mask>
+              <mask id="opCallMask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000">
+                <path id="opCallMaskPath" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" />
+              </mask>
+            </defs>
+            <path id="opDataLine" fill="none" stroke="#05b833" stroke-width="2" stroke-linecap="round" />
+            <path id="opLostLine" fill="none" stroke="#f04b4b" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" mask="url(#opLostMask)" />
+            <path id="opCallLine" fill="none" stroke="rgba(247,248,245,.55)" stroke-width="2" stroke-linecap="round" mask="url(#opCallMask)" />
+            <circle class="op-packet" id="opPacket" r="5" fill="#05b833" />
+            <g id="opBreakMark"><g class="op-break-mark"><circle r="11" fill="#f04b4b" /><path d="M-4 -4l8 8M4 -4l-8 8" stroke="#fff" stroke-width="2" stroke-linecap="round" /></g></g>
+          </svg>
+
+          <div class="op-zoom" id="opZoom" aria-hidden="true"><span class="op-emoji op-think">🤔</span></div>
+        </div>
+        <div class="op-caption" aria-hidden="true"><span>Store</span><span></span><span>Consumer</span></div>
+        <button class="op-replay" id="opReplay" type="button"><svg class="op-ring" aria-hidden="true"><rect pathLength="100" /></svg><svg class="op-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay</button>
+      </figure>
             </div>
           </div>
           <div class="detail-content" aria-label="Technical Problem" id="problem">
