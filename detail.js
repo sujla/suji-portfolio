@@ -512,7 +512,7 @@ const tocTargets = tocLinks
     const id = link.getAttribute("href")?.slice(1);
     const target = id ? document.getElementById(id) : null;
 
-    return target ? { id, link, target } : null;
+    return target && !target.hidden ? { id, link, target } : null;
   })
   .filter(Boolean);
 

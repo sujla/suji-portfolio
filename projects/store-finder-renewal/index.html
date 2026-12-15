@@ -141,7 +141,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../../styles.css?v=finder-evidence-journey" />
-    <link rel="stylesheet" href="../../detail-styles.css?v=exploration-click-views" />
+    <link rel="stylesheet" href="../../detail-styles.css?v=inquiry-call-tooltip-gap" />
   </head>
   <body class="detail-page" data-project-slug="store-finder-renewal">
     <nav class="detail-gnb" aria-label="Project navigation"></nav>
@@ -153,7 +153,7 @@
           <li><a href="#context"><span class="detail-toc-label">Context</span></a></li>
           <li><a href="#evidence"><span class="detail-toc-label">Operational Problem</span></a></li>
           <li><a href="#problem"><span class="detail-toc-label">Technical Problem</span></a></li>
-          <li><a href="#customer-journey"><span class="detail-toc-label">Customer Journey</span></a></li>
+          <li hidden><a href="#customer-journey"><span class="detail-toc-label">Customer Journey</span></a></li>
           <li><a href="#users"><span class="detail-toc-label">Key User Groups</span></a></li>
           <li><a href="#goals"><span class="detail-toc-label">Goals</span></a></li>
           <li><a href="#success-metrics"><span class="detail-toc-label">Success Metrics</span></a></li>
@@ -396,7 +396,7 @@
               </article>
             </div>
           </div>
-          <div class="detail-content" aria-label="Customer Journey" id="customer-journey">
+          <div class="detail-content" aria-label="Customer Journey" id="customer-journey" hidden>
             <div class="title-gap">
               <p class="label">Customer Journey</p>
               <div class="detail-body-props">
@@ -571,7 +571,12 @@
                 <h3 class="detail-list-text">1. Availability Page Views</h3>
               </article>
               <article class="success-metric-card">
-                <h3 class="detail-list-text">2. Inquiry call volume</h3>
+                <h3 class="detail-list-text">2. Inquiry call volume <span class="success-metric-note">(Qualitative)</span>
+                  <span class="metric-tip">
+                    <button class="metric-tip-trigger" type="button" aria-label="Why qualitative?" aria-describedby="inquiry-call-tip">?</button>
+                    <span class="metric-tip-bubble" id="inquiry-call-tip" role="tooltip">Landline call volume couldn’t be measured quantitatively, so qualitative feedback was the only data we could collect.</span>
+                  </span>
+                </h3>
               </article>
               <article class="success-metric-card">
                 <h3 class="detail-list-text">3. Pickup conversion</h3>
