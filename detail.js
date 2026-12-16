@@ -729,9 +729,10 @@ const setupProblemFindingVideos = () => {
     const syncVideoButton = () => {
       const isPlaying = !video.paused && !video.ended;
       const { startTime } = getRange(video);
-      const hasStarted = isPlaying || video.currentTime > startTime + 0.01;
+      // Show the video layer once its first frame is decoded, so a paused video shows its own start frame.
+      const hasFrame = isPlaying || video.readyState >= 2 || video.currentTime > startTime + 0.01;
 
-      stack?.classList.toggle("has-video-started", hasStarted);
+      stack?.classList.toggle("has-video-started", hasFrame);
       button?.classList.toggle("is-playing", isPlaying);
       button?.setAttribute("aria-label", isPlaying ? "Pause solution video" : "Play solution video");
       button?.setAttribute("aria-pressed", String(isPlaying));
@@ -771,40 +772,24 @@ const setupProblemFindingVideos = () => {
     video.addEventListener("play", syncVideoButton);
     video.addEventListener("pause", syncVideoButton);
     video.addEventListener("ended", syncVideoButton);
+    video.addEventListener("loadeddata", syncVideoButton);
+    video.addEventListener("seeked", syncVideoButton);
 
     if (video.readyState >= 1) seekToStart(video);
     syncVideoButton();
   });
 
-  const setVideosPlaying = (shouldPlay) => {
-    videos.forEach((video) => {
-      if (!shouldPlay) {
-        video.pause();
-        return;
-      }
-
-      const { startTime, endTime } = getRange(video);
-      if (
-        video.readyState >= 1
-        && (video.currentTime < startTime || (Number.isFinite(endTime) && video.currentTime >= endTime))
-      ) {
-        seekToStart(video);
-      }
-      video.play().catch(() => {});
-    });
-  };
-
+  // Videos stay paused until the visitor presses play; pause them again when the section leaves view.
   const section = videos[0].closest("#problem") || videos[0].parentElement;
   if (section && "IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
-      ([entry]) => setVideosPlaying(entry.isIntersecting),
+      ([entry]) => {
+        if (!entry.isIntersecting) videos.forEach((video) => video.pause());
+      },
       { threshold: 0.15 },
     );
     observer.observe(section);
-    return;
   }
-
-  setVideosPlaying(true);
 };
 
 const setupAffectedUserActiveState = () => {
